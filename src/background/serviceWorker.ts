@@ -722,7 +722,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return;
     }
 
-    const fromExtensionPage = !sender.tab;
+    // In MV3, popup.html has no sender.tab while dashboard.html (open in a tab) HAS sender.tab
+    // with sender.url === 'chrome-extension://<id>/dashboard.html'.
+    const extBaseUrl = chrome.runtime.getURL('');
+    const fromExtensionPage = sender.tab
+      ? Boolean(sender.url?.startsWith(extBaseUrl))
+      : Boolean(!sender.url || sender.url.startsWith(extBaseUrl));
     const fromAllowedLmsTab = Boolean(sender.tab && isCanvasLmsUrl(sender.tab.url));
 
     switch (msg?.type) {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Peta Tugas LMS — Ruang GTK Study Copilot",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Tracking semua tugas LMS Ruang GTK (Canvas), peta keterkaitan materi (PDF/Studi Kasus ke LK), panduan pengerjaan, pengingat deadline, dan asisten draf AI.",
   "permissions": ["storage", "tabs", "scripting", "downloads", "alarms", "notifications"],
   "host_permissions": [

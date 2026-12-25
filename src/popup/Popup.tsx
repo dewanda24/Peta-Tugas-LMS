@@ -131,7 +131,9 @@ export function Popup() {
           <div>
             {report.ok
               ? `Sync OK: ${report.coursesSynced} kursus, ${report.itemsSynced} item, ${report.relationsCreated} relasi.`
-              : report.warnings[0] || 'Gagal sinkronisasi.'}
+              : (Array.isArray(report.warnings) && report.warnings[0]) ||
+                (report as unknown as { error?: string })?.error ||
+                'Gagal sinkronisasi.'}
             {report.ok && report.diff && (
               report.diff.addedTasks.length > 0 ||
               report.diff.dueChanged.length > 0 ||

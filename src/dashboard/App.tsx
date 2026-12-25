@@ -137,7 +137,21 @@ export function App() {
     setSyncToast(null);
     try {
       if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
-        const res = (await chrome.runtime.sendMessage({ type: 'SYNC_FROM_DASHBOARD' })) as SyncReport;
+        const raw = (await chrome.runtime.sendMessage({ type: 'SYNC_FROM_DASHBOARD' })) as Partial<SyncReport> & { error?: string };
+        const res: SyncReport = {
+          ok: Boolean(raw?.ok),
+          source: raw?.source || 'canvas_api',
+          coursesSynced: raw?.coursesSynced || 0,
+          itemsSynced: raw?.itemsSynced || 0,
+          relationsCreated: raw?.relationsCreated || 0,
+          warnings: Array.isArray(raw?.warnings)
+            ? raw.warnings
+            : raw?.error
+              ? [raw.error]
+              : [],
+          diff: raw?.diff,
+          syncedAt: raw?.syncedAt || new Date().toISOString(),
+        };
         setSyncToast(res);
         if (res.ok) {
           await reloadAll();
@@ -508,7 +522,7 @@ export function App() {
                     <div className="text-[11px] opacity-80">Tidak ada perubahan tugas baru sejak sync terakhir.</div>
                   )
                 )}
-                {syncToast.warnings.map((w, i) => (
+                {(syncToast.warnings || []).map((w, i) => (
                   <div key={i} className="text-[11px] opacity-90">
                     • {w}
                   </div>

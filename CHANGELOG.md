@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada **Peta Tugas LMS — Ruang GTK Study Copilot** dicatat di dokumen ini.
 
+## [1.2.1] — 2026-12-25
+### Diperbaiki
+- **Critical hotfix:** `fromExtensionPage` di `serviceWorker.ts` sebelumnya mengecek `!sender.tab`, yang menolak pesan dari `dashboard.html` (karena dashboard berjalan di tab browser sehingga memiliki `sender.tab`). Sekarang dicek melalui `sender.url?.startsWith(chrome.runtime.getURL(''))`.
+- Menormalkan response `SYNC_FROM_DASHBOARD` & menjaga `(syncToast.warnings || []).map(...)` di Dashboard dan Popup agar tidak memicu error `Cannot read properties of undefined (reading 'map')`.
+
 ## [1.2.0] — 2026-12-25
 ### Ditambahkan
 - **Tampilan Semua Kursus & Hapus 1 Kursus**: ringkasan progres lintas seluruh mata kuliah, daftar tenggat terdekat lintas kursus, dan aksi hapus kursus inline.

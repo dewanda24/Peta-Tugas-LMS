@@ -1,0 +1,50 @@
+{
+  "name": "tracking-tugas-lms",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Peta Tugas LMS — Chrome Extension untuk tracking semua tugas Ruang GTK (Canvas), peta keterkaitan materi (PDF/Studi Kasus ke LK), panduan pengerjaan, dan asisten draf AI Gemini.",
+  "license": "MIT",
+  "author": "dewanda24",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dewanda24/Peta-Tugas-LMS.git"
+  },
+  "homepage": "https://github.com/dewanda24/Peta-Tugas-LMS#readme",
+  "bugs": {
+    "url": "https://github.com/dewanda24/Peta-Tugas-LMS/issues"
+  },
+  "keywords": [
+    "chrome-extension",
+    "manifest-v3",
+    "canvas-lms",
+    "ppg",
+    "ruang-gtk",
+    "kemendikdasmen",
+    "gemini-ai",
+    "study-copilot"
+  ],
+  "type": "module",
+  "scripts": {
+    "prepare-assets": "node scripts/prepare-assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/prepare-assets.mjs && vite build && vite build --config vite.content.config.ts",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "idb": "^8.0.4",
+    "lucide-react": "^1.94.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.3.10",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "1.2.0",
+  "releasedAt": "2026-12-25",
+  "downloadUrl": "https://ppg-informatika-upi-2026.vercel.app/downloads/Peta-Tugas-LMS-v1.2.0-beta.zip",
+  "changelog": [
+    "Tampilan baru Semua Kursus & Tenggat Terdekat lintas seluruh mata kuliah + tombol Hapus Kursus",
+    "Tombol Unduh & Ekstrak Teks satuan kini mendukung PDF yang disematkan di dalam halaman (Page)",
+    "Revisi Draf AI dengan instruksi cepat & tombol Undo 1-klik di Mode Fokus",
+    "Pemilihan materi AI berbasis relevansi kata kunci (Topik 4–5 ikut terbaca) + auto-retry HTTP 429"
+  ]
+}

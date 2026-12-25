@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build outputs & generated vendor assets
+dist/
+public/pdfjs/
+
+# Release archives (upload via GitHub Releases / hosting statis)
+*.zip
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/

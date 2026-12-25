@@ -33,7 +33,39 @@ const ALLOWED_DOWNLOAD_EXACT_HOSTS = new Set([
   'lms-lti.guru.kemendikdasmen.go.id',
   'drive.google.com',
   'docs.google.com',
+  'cdndata.appgtk.id',
+  'canvas-belajar-attachment-production.storage.googleapis.com',
 ]);
+
+// Path-scoped CDN buckets (avoid allowing arbitrary third-party GCS buckets)
+const ALLOWED_DOWNLOAD_PATH_RULES: Array<{ host: string; pathPrefix: string }> = [
+  { host: 'storage.googleapis.com', pathPrefix: '/guru-lms-gtk-content-cdn-production/' },
+];
+
+function decodeHtmlAmp(raw: string): string {
+  return raw
+    .replace(/&amp;/gi, '&')
+    .replace(/&#38;/g, '&')
+    .replace(/&#x26;/gi, '&');
+}
+
+function isSignedUrlExpired(parsed: URL): boolean {
+  const amzDate = parsed.searchParams.get('X-Amz-Date') || parsed.searchParams.get('X-Goog-Date');
+  const amzExpires = parsed.searchParams.get('X-Amz-Expires') || parsed.searchParams.get('X-Goog-Expires');
+  if (!amzDate || !amzExpires) return false;
+  const m = amzDate.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
+  const ttlSec = Number(amzExpires);
+  if (!m || !Number.isFinite(ttlSec) || ttlSec <= 0) return false;
+  const issuedMs = Date.UTC(
+    Number(m[1]),
+    Number(m[2]) - 1,
+    Number(m[3]),
+    Number(m[4]),
+    Number(m[5]),
+    Number(m[6]),
+  );
+  return Date.now() > issuedMs + ttlSec * 1000;
+}
 
 function isCanvasLmsUrl(rawUrl?: string): boolean {
   if (!rawUrl) return false;
@@ -58,9 +90,10 @@ function isAllowedDownloadUrl(rawUrl: unknown): { ok: true; url: string } | { ok
   if (typeof rawUrl !== 'string' || !rawUrl.trim()) {
     return { ok: false, error: 'URL unduhan kosong.' };
   }
+  const decoded = decodeHtmlAmp(rawUrl.trim());
   let parsed: URL;
   try {
-    parsed = new URL(rawUrl.trim());
+    parsed = new URL(decoded);
   } catch {
     return { ok: false, error: 'Format URL unduhan tidak valid.' };
   }
@@ -73,11 +106,22 @@ function isAllowedDownloadUrl(rawUrl: unknown): { ok: true; url: string } | { ok
   const host = parsed.hostname.toLowerCase();
   const hostAllowed =
     ALLOWED_DOWNLOAD_EXACT_HOSTS.has(host) ||
-    ALLOWED_DOWNLOAD_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix));
+    ALLOWED_DOWNLOAD_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix)) ||
+    ALLOWED_DOWNLOAD_PATH_RULES.some(
+      (rule) => host === rule.host && parsed.pathname.startsWith(rule.pathPrefix),
+    );
   if (!hostAllowed) {
     return { ok: false, error: `Domain unduhan "${host}" tidak berada dalam daftar aman LMS/Drive.` };
   }
-  return { ok: true, url: parsed.toString() };
+  if (isSignedUrlExpired(parsed)) {
+    return {
+      ok: false,
+      error: 'Tautan unduhan sementara (signed URL) sudah kedaluwarsa — klik Sync ulang atau buka langsung lewat halaman LMS.',
+    };
+  }
+  const isSigned =
+    /[?&](?:X-Amz-Signature|X-Goog-Signature)=/i.test(decoded);
+  return { ok: true, url: isSigned ? decoded : parsed.toString() };
 }
 
 function sanitizeDownloadFilename(raw: unknown): { ok: true; filename: string } | { ok: false; error: string } {
@@ -675,7 +719,12 @@ async function waitForDownloadOutcome(
 
     const evaluateItem = (item: chrome.downloads.DownloadItem) => {
       if (item.state === 'interrupted') {
-        finish({ ok: false, error: `Unduhan terhenti (${item.error || 'NETWORK_ERROR'}).` });
+        const errCode = item.error || 'NETWORK_ERROR';
+        const hint =
+          errCode === 'SERVER_UNAUTHORIZED' || errCode === 'SERVER_FORBIDDEN'
+            ? ' (akses ditolak / sesi LMS habis / link sementara kedaluwarsa — buka lewat halaman LMS atau Sync ulang)'
+            : '';
+        finish({ ok: false, error: `Unduhan terhenti (${errCode})${hint}.` });
         return;
       }
       if (item.state === 'complete') {

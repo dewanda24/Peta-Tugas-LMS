@@ -89,19 +89,36 @@ export async function extractTextFromPdfFile(file: File, maxPages = 25): Promise
 }
 
 /**
- * Attempts to download a Canvas PDF URL using the user's active logged-in session cookies
- * with an AbortController timeout, then validates & extracts its text locally.
+ * Attempts to download a Canvas or official GTK CDN PDF URL locally with an AbortController timeout,
+ * then validates & extracts its text inside the browser.
+ * Sends session cookies only to Ruang GTK LMS origins so public CDN CORS headers (*) aren't rejected.
  */
 export async function extractTextFromCanvasPdfUrl(
-  url: string,
+  rawUrl: string,
   maxPages = 25,
   timeoutMs = 25_000,
 ): Promise<PdfExtractResult> {
+  const url = rawUrl
+    .trim()
+    .replace(/&amp;/gi, '&')
+    .replace(/&#38;/g, '&')
+    .replace(/&#x26;/gi, '&');
+  let isLmsOrigin = false;
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    isLmsOrigin = host === 'lms.guru.kemendikdasmen.go.id' || host === 'lms-lti.guru.kemendikdasmen.go.id';
+  } catch {
+    // ignore invalid URL; fetch will throw
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res: Response;
   try {
-    res = await fetch(url, { credentials: 'include', signal: controller.signal });
+    res = await fetch(url, {
+      credentials: isLmsOrigin ? 'include' : 'omit',
+      signal: controller.signal,
+    });
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
       throw new Error(`Timeout mengunduh PDF (> ${Math.round(timeoutMs / 1000)} detik). Coba lagi atau upload manual.`);

@@ -62,7 +62,20 @@ export function resolveDownloadUrl(
   rawUrl: string,
   hintKind?: EmbeddedLink['kind'],
 ): { url: string; fallbackExt: string; isExternalDrive: boolean } {
-  const url = rawUrl.trim();
+  const url = rawUrl
+    .trim()
+    .replace(/&amp;/gi, '&')
+    .replace(/&#38;/g, '&')
+    .replace(/&#x26;/gi, '&');
+
+  // Preserve pre-signed S3/GCS URLs verbatim (mutating query params breaks signature)
+  if (/[?&](?:X-Amz-Signature|X-Goog-Signature)=/i.test(url)) {
+    return {
+      url,
+      fallbackExt: hintKind === 'pdf' ? 'pdf' : hintKind === 'doc' ? 'docx' : '',
+      isExternalDrive: false,
+    };
+  }
 
   // Canvas file link (including /preview, /download, or bare /files/:id) -> /files/:id/download?download_frd=1
   const canvasFileMatch = url.match(/^(https?:\/\/[^?#]+?\/courses\/\d+\/files\/\d+)(?:\/(?:preview|download))?(?:\?(.*))?$/i);
@@ -72,6 +85,7 @@ export function resolveDownloadUrl(
     const params = new URLSearchParams(query);
     params.delete('wrap');
     params.delete('inline');
+    params.delete('embedded');
     params.set('download_frd', '1');
     return {
       url: `${base}/download?${params.toString()}`,
@@ -83,6 +97,9 @@ export function resolveDownloadUrl(
   if (bareFileMatch) {
     const base = bareFileMatch[1];
     const params = new URLSearchParams(bareFileMatch[2] || '');
+    params.delete('wrap');
+    params.delete('inline');
+    params.delete('embedded');
     params.set('download_frd', '1');
     return {
       url: `${base}/download?${params.toString()}`,

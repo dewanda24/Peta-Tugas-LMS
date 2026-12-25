@@ -1,6 +1,6 @@
 # Peta Tugas LMS — Ruang GTK Study Copilot
 
-![Version](https://img.shields.io/badge/version-1.2.3-4f46e5)
+![Version](https://img.shields.io/badge/version-1.2.4-4f46e5)
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-2563eb)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7.x-3178c6)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)

@@ -104,6 +104,13 @@ export function extractNumberToken(text: string, prefixPattern: RegExp): string[
   return Array.from(results);
 }
 
+function decodeHtmlEntitiesInUrl(raw: string): string {
+  return raw
+    .replace(/&amp;/gi, '&')
+    .replace(/&#38;/g, '&')
+    .replace(/&#x26;/gi, '&');
+}
+
 export function extractLinksFromHtml(
   html: string | undefined,
   baseUrl: string,
@@ -117,7 +124,7 @@ export function extractLinksFromHtml(
 
   while ((match = regex.exec(html)) !== null) {
     const attrs = `${match[1]} ${match[3]}`;
-    const rawHref = match[2].trim();
+    const rawHref = decodeHtmlEntitiesInUrl(match[2].trim());
     if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:')) {
       continue;
     }
@@ -171,7 +178,7 @@ export function extractLinksFromHtml(
   let embedIdx = 0;
   while ((match = embedRegex.exec(html)) !== null) {
     const tag = match[0];
-    let src = match[1].trim().replace(/&amp;/g, '&');
+    let src = decodeHtmlEntitiesInUrl(match[1].trim());
     if (!src || src === 'about:blank' || src.startsWith('javascript:')) continue;
     try {
       src = new URL(src, baseUrl).toString();

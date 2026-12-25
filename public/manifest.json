@@ -1,13 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Peta Tugas LMS — Ruang GTK Study Copilot",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Tracking semua tugas LMS Ruang GTK (Canvas), peta keterkaitan materi (PDF/Studi Kasus ke LK), panduan pengerjaan, pengingat deadline, dan asisten draf AI.",
   "permissions": ["storage", "tabs", "scripting", "downloads", "alarms", "notifications"],
   "host_permissions": [
     "https://lms.guru.kemendikdasmen.go.id/*",
     "https://guru.kemendikdasmen.go.id/*",
     "https://lms-lti.guru.kemendikdasmen.go.id/*",
+    "https://storage.googleapis.com/guru-lms-gtk-content-cdn-production/*",
+    "https://canvas-belajar-attachment-production.storage.googleapis.com/*",
+    "https://cdndata.appgtk.id/*",
     "https://generativelanguage.googleapis.com/*",
     "https://ppg-informatika-upi-2026.vercel.app/*"
   ],

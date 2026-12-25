@@ -2,6 +2,14 @@
 
 Semua perubahan penting pada **Peta Tugas LMS — Ruang GTK Study Copilot** dicatat di dokumen ini.
 
+## [1.2.4] — 2026-12-25
+### Diperbaiki
+- **Dukungan CDN resmi Ruang GTK untuk unduhan & ekstraksi PDF massal**: menambahkan `storage.googleapis.com/guru-lms-gtk-content-cdn-production/*` (*path-scoped*), `canvas-belajar-attachment-production.storage.googleapis.com`, dan `cdndata.appgtk.id` ke allowlist `serviceWorker.ts` dan `host_permissions` di `manifest.json`.
+- **Decode HTML entity `&amp;`** pada ekstraksi link `<a href>` di `mapper.ts`, `resolveDownloadUrl()` di `downloader.ts`, `isAllowedDownloadUrl()` di `serviceWorker.ts`, dan `extractTextFromCanvasPdfUrl()` di `pdfReader.ts` agar tanda tangan URL dan parameter Canvas tidak rusak.
+- **Konversi link Canvas `?wrap=1&embedded=true`** → `/files/:id/download?download_frd=1` serta mempertahankan URL bertanda tangan (`X-Amz-Signature` / `X-Goog-Signature`) apa adanya tanpa mutasi query.
+- **Deteksi kedaluwarsa signed URL** (`X-Amz-Date` + `X-Amz-Expires`) dengan pesan ramah berbahasa Indonesia dan saran `Sync ulang`.
+- **Perbaikan CORS fetch PDF CDN**: `pdfReader.ts` kini hanya mengirim `credentials: 'include'` ke origin LMS Ruang GTK dan memakai `credentials: 'omit'` untuk CDN publik.
+
 ## [1.2.3] — 2026-12-25
 ### Diperbaiki & Ditingkatkan
 - **Deteksi Topik/Tahap pola desimal (`1.1.`, `2.1.`, `3.1.`) & kata kunci `Tahap/Siklus/Sesi`** di `mapper.ts`, serta fallback otomatis pada data lama yang sudah tersinkron di IndexedDB.

@@ -1,4 +1,5 @@
-import type { LmsItem, RelationType, TaskCategory, WorkStatus } from '../../types';
+import type { ItemRelation, LmsItem, RelationType, TaskCategory, WorkStatus } from '../../types';
+import { detectTopicNumber } from '../../lib/mapper';
 
 export const STATUS_META: Record<WorkStatus, { label: string; badge: string; dot: string }> = {
   not_started: {
@@ -73,7 +74,7 @@ export const RELATION_META: Record<RelationType, { label: string; color: string;
     badge: 'bg-amber-50 text-amber-800 border-amber-200',
   },
   template: {
-    label: 'Template LK',
+    label: 'Template / Format',
     color: 'text-emerald-700',
     stroke: '#059669',
     badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
@@ -115,6 +116,36 @@ export function formatDueDate(iso?: string): { text: string; urgent: boolean; ov
 
 export function isTaskDone(item: LmsItem): boolean {
   return item.status === 'submitted' || item.status === 'graded';
+}
+
+export function getEffectiveTopicNumber(item: LmsItem): number | undefined {
+  return item.topicNumber ?? detectTopicNumber(item.moduleName, item.title);
+}
+
+export function getItemSubLabel(item: LmsItem): string {
+  if (item.merdekaStage && item.merdekaStage !== 'Pengantar / Umum') {
+    return item.merdekaStage;
+  }
+  const mod = item.moduleName?.trim();
+  if (mod && mod.toLowerCase() !== item.title.trim().toLowerCase()) {
+    return mod;
+  }
+  const t = getEffectiveTopicNumber(item);
+  if (t !== undefined) return `Topik / Tahap ${t}`;
+  return 'Umum';
+}
+
+export function hasWorksheetTemplate(item: LmsItem, incoming: ItemRelation[]): boolean {
+  if (incoming.some((r) => !r.disabled && r.type === 'template')) return true;
+  if (item.fileName && /\.(pdf|docx?|pptx?|xlsx?)$/i.test(item.fileName)) return true;
+  if (
+    (item.embeddedLinks || []).some(
+      (l) => l.kind === 'pdf' || l.kind === 'doc' || l.kind === 'canvas_file' || l.kind === 'drive',
+    )
+  ) {
+    return true;
+  }
+  return false;
 }
 
 export function safeHttpUrl(rawUrl: string | undefined | null): string {

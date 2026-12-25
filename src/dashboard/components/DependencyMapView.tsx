@@ -17,7 +17,17 @@ import {
 } from 'lucide-react';
 import type { Course, ItemRelation, LmsItem, RelationType } from '../../types';
 import { MERDEKA_ORDER } from '../../lib/mapper';
-import { CATEGORY_LABEL, CATEGORY_STYLE, RELATION_META, STATUS_META, formatDueDate, isTaskDone } from './uiHelpers';
+import {
+  CATEGORY_LABEL,
+  CATEGORY_STYLE,
+  RELATION_META,
+  STATUS_META,
+  formatDueDate,
+  getEffectiveTopicNumber,
+  getItemSubLabel,
+  hasWorksheetTemplate,
+  isTaskDone,
+} from './uiHelpers';
 
 interface DependencyMapViewProps {
   course: Course;
@@ -87,9 +97,11 @@ export function DependencyMapView({
   const topics = useMemo(() => {
     const map = new Map<string, { label: string; order: number; count: number }>();
     for (const i of items) {
-      if (i.kind === 'subheader' || i.topicNumber === undefined) continue;
-      const key = `Topik ${i.topicNumber}`;
-      const existing = map.get(key) || { label: key, order: i.topicNumber, count: 0 };
+      if (i.kind === 'subheader') continue;
+      const tNum = getEffectiveTopicNumber(i);
+      if (tNum === undefined) continue;
+      const key = `Topik ${tNum}`;
+      const existing = map.get(key) || { label: key, order: tNum, count: 0 };
       existing.count++;
       map.set(key, existing);
     }
@@ -102,7 +114,8 @@ export function DependencyMapView({
     const q = searchQuery.trim().toLowerCase();
     return items.filter((i) => {
       if (i.kind === 'subheader') return false;
-      if (selectedTopic !== 'all' && `Topik ${i.topicNumber}` !== selectedTopic) return false;
+      const tNum = getEffectiveTopicNumber(i);
+      if (selectedTopic !== 'all' && `Topik ${tNum}` !== selectedTopic) return false;
       if (q) {
         const hay = `${i.title} ${i.moduleName || ''} ${i.merdekaStage || ''} ${i.fileName || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -151,7 +164,9 @@ export function DependencyMapView({
   }, [relations]);
 
   const sortItems = (a: LmsItem, b: LmsItem) => {
-    if ((a.topicNumber || 99) !== (b.topicNumber || 99)) return (a.topicNumber || 99) - (b.topicNumber || 99);
+    const ta = getEffectiveTopicNumber(a) ?? 99;
+    const tb = getEffectiveTopicNumber(b) ?? 99;
+    if (ta !== tb) return ta - tb;
     const sa = MERDEKA_ORDER[a.merdekaStage || 'Pengantar / Umum'];
     const sb = MERDEKA_ORDER[b.merdekaStage || 'Pengantar / Umum'];
     if (sa !== sb) return sa - sb;
@@ -183,7 +198,7 @@ export function DependencyMapView({
 
     return [
       { id: 'sources', title: '1. Materi Sumber', subtitle: 'PDF, bacaan, video, kasus', accent: 'bg-rose-500', items: colSources },
-      { id: 'tasks', title: '2. LK, Kasus & Diskusi', subtitle: 'Aktivitas inti dikerjakan', accent: 'bg-indigo-500', items: colTasks },
+      { id: 'tasks', title: '2. Tugas, Kasus & Diskusi', subtitle: 'Aktivitas inti dikerjakan', accent: 'bg-indigo-500', items: colTasks },
       { id: 'synthesis', title: '3. Koneksi & Aksi Nyata', subtitle: 'Sintesis & evaluasi akhir', accent: 'bg-emerald-500', items: colSynthesis },
     ];
   }, [visibleItems]);
@@ -191,14 +206,21 @@ export function DependencyMapView({
   // Task lanes for the clean "Alur Belajar" list view (zero spaghetti!)
   const taskLanes = useMemo(() => {
     const tasks = visibleItems.filter((i) => i.isTask).sort(sortItems);
-    const groups = new Map<string, { label: string; tasks: LmsItem[] }>();
+    const groups = new Map<string, { label: string; subtitle?: string; tasks: LmsItem[] }>();
     for (const t of tasks) {
-      const key = t.topicNumber !== undefined ? `Topik ${t.topicNumber}` : t.moduleName || 'Umum';
-      const g = groups.get(key) || { label: key, tasks: [] };
-      g.tasks.push(t);
-      groups.set(key, g);
+      const tNum = getEffectiveTopicNumber(t);
+      const key = tNum !== undefined ? `Topik / Tahap ${tNum}` : t.moduleName || 'Umum';
+      const existing = groups.get(key) || { label: key, subtitle: undefined, tasks: [] };
+      existing.tasks.push(t);
+      groups.set(key, existing);
     }
-    return Array.from(groups.values());
+    return Array.from(groups.values()).map((g) => {
+      const modNames = Array.from(new Set(g.tasks.map((t) => t.moduleName?.trim()).filter(Boolean)));
+      return {
+        ...g,
+        subtitle: modNames.length === 1 && modNames[0] !== g.label ? modNames[0] : undefined,
+      };
+    });
   }, [visibleItems]);
 
   const unlinkedMaterials = useMemo(() => {
@@ -416,7 +438,7 @@ export function DependencyMapView({
               aria-label="Cari materi atau tugas di peta"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari PDF, kasus, atau LK..."
+              placeholder="Cari PDF, kasus, tugas, atau LK..."
               className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:bg-white"
             />
             {searchQuery && (
@@ -605,12 +627,17 @@ export function DependencyMapView({
                     key={group.label}
                     className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3"
                   >
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                      <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                        <Layers className="w-3.5 h-3.5 text-indigo-600" />
-                        {group.label}
-                      </h3>
-                      <span className="text-[11px] text-slate-500">
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                      <div className="min-w-0">
+                        <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                          <Layers className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                          {group.label}
+                        </h3>
+                        {group.subtitle && (
+                          <p className="text-[11px] text-slate-500 truncate mt-0.5">{group.subtitle}</p>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-slate-500 shrink-0">
                         {group.tasks.filter(isTaskDone).length}/{group.tasks.length} selesai
                       </span>
                     </div>
@@ -618,6 +645,8 @@ export function DependencyMapView({
                     <div className="space-y-2.5">
                       {group.tasks.map((task) => {
                         const incoming = activeRelations.filter((r) => r.targetId === task.id);
+                        const hasTpl = hasWorksheetTemplate(task, incoming);
+                        const subLabel = getItemSubLabel(task);
                         const isSelected = selectedId === task.id;
                         const st = STATUS_META[task.status];
                         const due = formatDueDate(task.dueAt);
@@ -635,13 +664,20 @@ export function DependencyMapView({
                               {/* Left: Linked Sources */}
                               <div className="lg:col-span-5 space-y-1.5">
                                 {incoming.length === 0 ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => openAddLinkForm('', task.id)}
-                                    className="w-full text-left text-[11px] text-slate-400 hover:text-indigo-600 border border-dashed border-slate-300 hover:border-indigo-300 rounded-lg px-2.5 py-2 transition cursor-pointer"
-                                  >
-                                    + Belum ada materi tertaut — klik untuk menghubungkan
-                                  </button>
+                                  <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] text-slate-500">
+                                    <span className="truncate">
+                                      {task.category === 'lk' && !hasTpl
+                                        ? 'Mandiri · Tanpa file LK'
+                                        : 'Tanpa materi acuan'}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => openAddLinkForm('', task.id)}
+                                      className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 whitespace-nowrap shrink-0 cursor-pointer"
+                                    >
+                                      + Tautkan
+                                    </button>
+                                  </div>
                                 ) : (
                                   <div className="flex flex-wrap gap-1.5">
                                     {incoming.map((rel) => {
@@ -694,15 +730,26 @@ export function DependencyMapView({
                                       <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
                                       {st.label}
                                     </span>
-                                    {task.merdekaStage && task.merdekaStage !== 'Pengantar / Umum' && (
-                                      <span className="text-[9px] text-slate-500">{task.merdekaStage}</span>
-                                    )}
+                                    {hasTpl ? (
+                                      <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        Ada template
+                                      </span>
+                                    ) : task.category === 'lk' ? (
+                                      <span className="text-[9px] font-medium px-1.5 py-0.5 rounded bg-slate-50 text-slate-500 border border-slate-200">
+                                        Tanpa file LK
+                                      </span>
+                                    ) : null}
                                   </div>
                                   <div className="text-xs font-bold text-slate-900 leading-snug line-clamp-2">
                                     {task.title}
                                   </div>
-                                  <div className={`text-[10px] ${due.overdue && !isTaskDone(task) ? 'text-rose-600 font-semibold' : 'text-slate-400'}`}>
-                                    {due.text}
+                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px]">
+                                    {subLabel !== 'Umum' && (
+                                      <span className="text-slate-500 truncate max-w-[200px]">{subLabel}</span>
+                                    )}
+                                    <span className={due.overdue && !isTaskDone(task) ? 'text-rose-600 font-semibold' : 'text-slate-400'}>
+                                      {due.text}
+                                    </span>
                                   </div>
                                 </button>
                                 <button
@@ -858,7 +905,7 @@ export function DependencyMapView({
                               </div>
                               <div className="mt-1.5 flex items-center justify-between gap-1 text-[10px] text-slate-400">
                                 <span className="truncate">
-                                  {item.topicNumber ? `Topik ${item.topicNumber}` : item.merdekaStage}
+                                  {getItemSubLabel(item)}
                                 </span>
                                 <span className="inline-flex items-center gap-1 shrink-0">
                                   {deg.inCount > 0 && (
@@ -902,7 +949,7 @@ export function DependencyMapView({
               </div>
               <div className="text-sm font-bold text-slate-800">Detail Keterkaitan</div>
               <p className="text-xs leading-relaxed max-w-xs mx-auto">
-                Pilih materi (PDF / Studi Kasus) atau tugas (LK / Diskusi / Aksi Nyata) untuk melihat alasan relasi, rujukan halaman, atau analisis AI.
+                Pilih materi (PDF / Studi Kasus) atau tugas (Tugas / Diskusi / Refleksi / LK) untuk melihat alasan relasi, rujukan halaman, atau analisis AI.
               </p>
             </div>
           ) : (
@@ -913,11 +960,14 @@ export function DependencyMapView({
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${CATEGORY_STYLE[selectedItem.category]}`}>
                       {CATEGORY_LABEL[selectedItem.category]}
                     </span>
-                    {selectedItem.topicNumber !== undefined && (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                        Topik {selectedItem.topicNumber}
-                      </span>
-                    )}
+                    {(() => {
+                      const tNum = getEffectiveTopicNumber(selectedItem);
+                      return tNum !== undefined ? (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                          Topik / Tahap {tNum}
+                        </span>
+                      ) : null;
+                    })()}
                     {selectedItem.merdekaStage && selectedItem.merdekaStage !== 'Pengantar / Umum' && (
                       <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700">
                         {selectedItem.merdekaStage}

@@ -39,12 +39,24 @@ export const MERDEKA_ORDER: Record<MerdekaStage, number> = {
 export function detectTopicNumber(...texts: Array<string | undefined>): number | undefined {
   for (const raw of texts) {
     if (!raw) continue;
-    const match = raw.match(/(?:topik|modul|pertemuan|bab|unit|t)\s*\.?\s*(\d{1,2})\b/i);
+    const match = raw.match(/(?:topik|modul|pertemuan|bab|unit|tahap|siklus|sesi|pekan|minggu|t)\s*\.?\s*(\d{1,2})\b/i);
     if (match) return parseInt(match[1], 10);
-    // PPG Ruang GTK numbering like "1.A. Pembelajaran Berpusat pada Murid" or "2.B ..."
+    // PPG Ruang GTK letter numbering like "1.A. Pembelajaran Berpusat pada Murid" or "2.B ..."
     const dotMatch = raw.match(/^\s*(\d{1,2})\s*\.\s*[A-Za-z]\b/);
     if (dotMatch) return parseInt(dotMatch[1], 10);
+    // PPL / decimal section numbering like "1.1. Pengantar Tahap Orientasi" or "3.2. Unggah Lembar Kerja"
+    const subMatch = raw.match(/^\s*(\d{1,2})\s*\.\s*\d{1,2}(?:\.\d{1,2})?\s*\.?\s+[A-Za-z]/);
+    if (subMatch) return parseInt(subMatch[1], 10);
   }
+  return undefined;
+}
+
+export function extractSectionPrefix(text?: string): { major: number; raw: string } | undefined {
+  if (!text) return undefined;
+  const sub = text.match(/^\s*(\d{1,2})\.(\d{1,2}(?:\.\d{1,2})?)\s*\.?\s+[A-Za-z]/);
+  if (sub) return { major: parseInt(sub[1], 10), raw: `${sub[1]}.${sub[2]}` };
+  const letter = text.match(/^\s*(\d{1,2})\.([A-Za-z])\s*\.?\s+[A-Za-z]/);
+  if (letter) return { major: parseInt(letter[1], 10), raw: `${letter[1]}.${letter[2].toUpperCase()}` };
   return undefined;
 }
 
@@ -368,8 +380,10 @@ export function buildAutoRelations(courseId: string, courseItems: LmsItem[]): It
         }
 
         // Rule: PDF X -> LK X (matching number when both in same topic or same course)
+        const srcTopic = src.topicNumber ?? detectTopicNumber(src.moduleName, src.title);
+        const taskTopic = task.topicNumber ?? detectTopicNumber(task.moduleName, task.title);
         const sameTopic =
-          (src.topicNumber !== undefined && src.topicNumber === task.topicNumber) ||
+          (srcTopic !== undefined && srcTopic === taskTopic) ||
           (src.moduleId && src.moduleId === task.moduleId);
         const sharedPdfLk = taskLkNums.find((n) => srcPdfNums.includes(n));
         if (sharedPdfLk && sameTopic) {
@@ -404,8 +418,8 @@ export function buildAutoRelations(courseId: string, courseItems: LmsItem[]): It
               reason: `Satu topik (${task.topicNumber ? `Topik ${task.topicNumber}` : task.moduleName || 'modul ini'}): materi "${srcStage}" menjadi acuan tahap "${taskStage}".`,
             });
           }
-        } else if (!sameTopic && taskTopicNums.length > 0 && src.topicNumber !== undefined) {
-          if (taskTopicNums.includes(String(src.topicNumber)) && src.category === 'materi_pdf') {
+        } else if (!sameTopic && taskTopicNums.length > 0 && srcTopic !== undefined) {
+          if (taskTopicNums.includes(String(srcTopic)) && src.category === 'materi_pdf') {
             addOrUpgrade({
               id: `${courseId}:${src.id}->${task.id}`,
               courseId,
@@ -414,14 +428,16 @@ export function buildAutoRelations(courseId: string, courseItems: LmsItem[]): It
               type: 'referensi',
               origin: 'rule_match',
               confidence: 0.68,
-              reason: `Membahas Topik ${src.topicNumber} yang dirujuk pada judul tugas.`,
+              reason: `Membahas Topik ${srcTopic} yang dirujuk pada judul tugas.`,
             });
           }
         }
       } else {
         // Task -> Task progression within the same topic (MERDEKA chain)
+        const srcTopic = src.topicNumber ?? detectTopicNumber(src.moduleName, src.title);
+        const taskTopic = task.topicNumber ?? detectTopicNumber(task.moduleName, task.title);
         const sameTopic =
-          (src.topicNumber !== undefined && src.topicNumber === task.topicNumber) ||
+          (srcTopic !== undefined && srcTopic === taskTopic) ||
           (src.moduleId && src.moduleId === task.moduleId);
         if (sameTopic) {
           const sOrd = MERDEKA_ORDER[src.merdekaStage || 'Pengantar / Umum'];
@@ -460,17 +476,33 @@ export function buildAutoRelations(courseId: string, courseItems: LmsItem[]): It
         recentMaterials.push(item);
         if (recentMaterials.length > 3) recentMaterials.shift();
       } else {
+        const taskSec = extractSectionPrefix(item.title);
         for (const mat of recentMaterials) {
-          addOrUpgrade({
-            id: `${courseId}:${mat.id}->${item.id}`,
-            courseId,
-            sourceId: mat.id,
-            targetId: item.id,
-            type: mat.category === 'studi_kasus' ? 'studi_kasus' : 'referensi',
-            origin: 'module_sequence',
-            confidence: 0.62,
-            reason: `Urutan modul "${item.moduleName || 'Modul'}": materi ini muncul tepat sebelum "${item.title}".`,
-          });
+          const matSec = extractSectionPrefix(mat.title);
+          const sameMajorSection = Boolean(taskSec && matSec && taskSec.major === matSec.major);
+          if (sameMajorSection && taskSec && matSec) {
+            addOrUpgrade({
+              id: `${courseId}:${mat.id}->${item.id}`,
+              courseId,
+              sourceId: mat.id,
+              targetId: item.id,
+              type: mat.category === 'studi_kasus' ? 'studi_kasus' : 'wajib',
+              origin: 'rule_match',
+              confidence: 0.80,
+              reason: `Pasangan sub-bab/tahap (${matSec.raw} → ${taskSec.raw}) pada modul "${item.moduleName || 'Modul'}".`,
+            });
+          } else {
+            addOrUpgrade({
+              id: `${courseId}:${mat.id}->${item.id}`,
+              courseId,
+              sourceId: mat.id,
+              targetId: item.id,
+              type: mat.category === 'studi_kasus' ? 'studi_kasus' : 'referensi',
+              origin: 'module_sequence',
+              confidence: 0.62,
+              reason: `Urutan modul "${item.moduleName || 'Modul'}": materi ini muncul tepat sebelum "${item.title}".`,
+            });
+          }
         }
       }
     }

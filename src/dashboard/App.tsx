@@ -471,69 +471,79 @@ export function App() {
         )}
 
         {/* Sync Toast */}
-        {syncToast && (
-          <div
-            className={`mx-5 mt-4 px-4 py-3 rounded-xl border text-xs flex items-start justify-between gap-3 ${
-              syncToast.ok
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                : 'bg-amber-50 border-amber-200 text-amber-900'
-            }`}
-          >
-            <div className="flex items-start gap-2">
-              {syncToast.ok ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              ) : (
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              )}
-              <div className="space-y-1">
-                <div className="font-semibold">
-                  {syncToast.ok
-                    ? `Sync berhasil (${syncToast.source === 'canvas_api' ? 'Canvas API' : 'DOM Fallback'}): ${syncToast.coursesSynced} kursus, ${syncToast.itemsSynced} item, ${syncToast.relationsCreated} relasi.`
-                    : 'Sinkronisasi belum berhasil'}
-                </div>
-                {syncToast.ok && syncToast.diff && (
-                  (syncToast.diff.addedTasks.length > 0 ||
-                    syncToast.diff.dueChanged.length > 0 ||
-                    syncToast.diff.newlyCompleted.length > 0 ||
-                    syncToast.diff.removedCount > 0) ? (
-                    <div className="flex flex-wrap gap-1.5 pt-0.5 text-[11px]">
-                      {syncToast.diff.addedTasks.length > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold">
-                          +{syncToast.diff.addedTasks.length} tugas baru
-                        </span>
-                      )}
-                      {syncToast.diff.dueChanged.length > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">
-                          {syncToast.diff.dueChanged.length} tenggat berubah
-                        </span>
-                      )}
-                      {syncToast.diff.newlyCompleted.length > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-semibold">
-                          {syncToast.diff.newlyCompleted.length} baru selesai
-                        </span>
-                      )}
-                      {syncToast.diff.removedCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">
-                          {syncToast.diff.removedCount} duplikat dibersihkan
-                        </span>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="text-[11px] opacity-80">Tidak ada perubahan tugas baru sejak sync terakhir.</div>
-                  )
+        {syncToast && (() => {
+          const hasDiff = Boolean(
+            syncToast.diff &&
+              (syncToast.diff.addedTasks.length > 0 ||
+                syncToast.diff.dueChanged.length > 0 ||
+                syncToast.diff.newlyCompleted.length > 0 ||
+                syncToast.diff.removedCount > 0),
+          );
+          const hasWarnings = (syncToast.warnings || []).length > 0;
+          const isSlim = syncToast.ok && !hasDiff && !hasWarnings;
+          return (
+            <div
+              className={`mx-5 mt-3 rounded-xl border text-xs flex items-start justify-between gap-3 ${
+                isSlim ? 'px-3.5 py-2' : 'px-4 py-3'
+              } ${
+                syncToast.ok
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-amber-50 border-amber-200 text-amber-900'
+              }`}
+            >
+              <div className="flex items-start gap-2 min-w-0">
+                {syncToast.ok ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 )}
-                {(syncToast.warnings || []).map((w, i) => (
-                  <div key={i} className="text-[11px] opacity-90">
-                    • {w}
+                <div className={isSlim ? 'flex flex-wrap items-center gap-x-2 gap-y-0.5' : 'space-y-1'}>
+                  <div className="font-semibold">
+                    {syncToast.ok
+                      ? `Sync berhasil (${syncToast.source === 'canvas_api' ? 'Canvas API' : 'DOM Fallback'}): ${syncToast.coursesSynced} kursus, ${syncToast.itemsSynced} item, ${syncToast.relationsCreated} relasi.`
+                      : 'Sinkronisasi belum berhasil'}
                   </div>
-                ))}
+                  {syncToast.ok && syncToast.diff && (
+                    hasDiff ? (
+                      <div className="flex flex-wrap gap-1.5 pt-0.5 text-[11px]">
+                        {syncToast.diff.addedTasks.length > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold">
+                            +{syncToast.diff.addedTasks.length} tugas baru
+                          </span>
+                        )}
+                        {syncToast.diff.dueChanged.length > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">
+                            {syncToast.diff.dueChanged.length} tenggat berubah
+                          </span>
+                        )}
+                        {syncToast.diff.newlyCompleted.length > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-semibold">
+                            {syncToast.diff.newlyCompleted.length} baru selesai
+                          </span>
+                        )}
+                        {syncToast.diff.removedCount > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">
+                            {syncToast.diff.removedCount} duplikat dibersihkan
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-[11px] opacity-75">· Tidak ada perubahan baru</span>
+                    )
+                  )}
+                  {(syncToast.warnings || []).map((w, i) => (
+                    <div key={i} className="text-[11px] opacity-90">
+                      • {w}
+                    </div>
+                  ))}
+                </div>
               </div>
+              <button onClick={() => setSyncToast(null)} className="text-xs font-bold opacity-60 hover:opacity-100 shrink-0 cursor-pointer">
+                Tutup
+              </button>
             </div>
-            <button onClick={() => setSyncToast(null)} className="text-xs font-bold opacity-60 hover:opacity-100 cursor-pointer">
-              Tutup
-            </button>
-          </div>
-        )}
+          );
+        })()}
 
         <main className="flex-1 p-5 max-w-[1440px] w-full mx-auto">
           {!loaded ? (

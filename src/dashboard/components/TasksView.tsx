@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import type { Course, ItemRelation, LmsItem, WorkStatus } from '../../types';
 import { exportDeadlinesIcs, exportTasksCsv } from '../../lib/exporter';
-import { CATEGORY_LABEL, CATEGORY_STYLE, RELATION_META, STATUS_META, formatDueDate, safeHttpUrl } from './uiHelpers';
+import { CATEGORY_LABEL, CATEGORY_STYLE, RELATION_META, STATUS_META, formatDueDate, hasWorksheetTemplate, safeHttpUrl } from './uiHelpers';
 
 interface TasksViewProps {
   course: Course;
@@ -99,7 +99,7 @@ export function TasksView({
               aria-label="Cari tugas"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari LK, studi kasus, refleksi, diskusi..."
+              placeholder="Cari tugas, studi kasus, refleksi, diskusi, LK..."
               className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
             />
           </div>
@@ -179,6 +179,10 @@ export function TasksView({
         {filtered.map((task) => {
           const due = formatDueDate(task.dueAt);
           const incoming = relations.filter((r) => r.targetId === task.id && !r.disabled);
+          const hasTpl = hasWorksheetTemplate(task, incoming);
+          const showModuleContext =
+            task.moduleName &&
+            (!task.merdekaStage || task.merdekaStage === 'Pengantar / Umum');
           return (
             <div
               key={task.id}
@@ -200,6 +204,20 @@ export function TasksView({
                         {task.merdekaStage}
                       </span>
                     )}
+                    {showModuleContext && (
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 max-w-[220px] truncate">
+                        {task.moduleName}
+                      </span>
+                    )}
+                    {hasTpl ? (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Ada template / file
+                      </span>
+                    ) : incoming.length === 0 ? (
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-50 text-slate-500 border border-slate-200">
+                        {task.category === 'lk' ? 'Tanpa file LK' : 'Mandiri · Tanpa materi'}
+                      </span>
+                    ) : null}
                     {task.draftContent && (
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-violet-50 text-violet-700 inline-flex items-center gap-1">
                         <Sparkles className="w-2.5 h-2.5" /> Ada Draf

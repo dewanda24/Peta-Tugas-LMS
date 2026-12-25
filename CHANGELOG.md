@@ -2,6 +2,14 @@
 
 Semua perubahan penting pada **Peta Tugas LMS — Ruang GTK Study Copilot** dicatat di dokumen ini.
 
+## [1.2.3] — 2026-12-25
+### Diperbaiki & Ditingkatkan
+- **Deteksi Topik/Tahap pola desimal (`1.1.`, `2.1.`, `3.1.`) & kata kunci `Tahap/Siklus/Sesi`** di `mapper.ts`, serta fallback otomatis pada data lama yang sudah tersinkron di IndexedDB.
+- **Pairing otomatis sub-bab satu tahap (`1.1 → 1.2`, `2.1 → 2.2`, `3.1 → 3.2`)** kini menjadi relasi **`Sumber Wajib`** (confidence `0.80`), bukan `referensi` lemah yang tersembunyi di mode Graf Panah.
+- **Dukungan tugas mandiri tanpa file LK**: istilah peta & pencarian dinetralkan (`Tugas, Kasus & Diskusi`, `Template / Format`), ditambah badge jujur **`Mandiri · Tanpa file LK`**, **`Tanpa materi acuan`**, atau **`Ada template`**.
+- **Sub-label konteks modul asli** pada kartu peta & daftar tugas (tidak lagi generik `Pengantar / Umum`).
+- **Banner `Sync berhasil` dirampingkan jadi 1 baris** ketika tidak ada perubahan baru agar area peta/tugas langsung lebih lega.
+
 ## [1.2.2] — 2026-12-25
 ### Ditingkatkan
 - **Desain ulang UI/UX `Peta Materi ↔ Tugas`**:

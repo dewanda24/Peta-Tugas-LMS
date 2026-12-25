@@ -1,10 +1,10 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "releasedAt": "2026-12-25",
-  "downloadUrl": "https://ppg-informatika-upi-2026.vercel.app/downloads/Peta-Tugas-LMS-v1.2.2-beta.zip",
+  "downloadUrl": "https://ppg-informatika-upi-2026.vercel.app/downloads/Peta-Tugas-LMS-v1.2.3-beta.zip",
   "changelog": [
-    "Desain ulang Peta Materi ↔ Tugas: mode Alur Rapi (default) & Graf Panah dengan hover focus",
-    "Filter chip jenis relasi interaktif, pencarian cepat, badge jumlah relasi, & daftar materi belum terhubung",
-    "Panel Inspector dengan tombol + Tambah relasi terisi otomatis & navigasi klik antar sumber/tugas"
+    "Perbaikan deteksi topik/tahap pola desimal (1.1, 2.1, 3.1) & pairing otomatis pasangan sub-bab jadi Sumber Wajib",
+    "Dukungan lebih natural untuk tugas mandiri tanpa file LK (badge Mandiri / Tanpa file LK & label netral)",
+    "Banner sync lebih ringkas 1 baris saat tidak ada perubahan baru & sub-label modul asli pada tiap kartu"
   ]
 }

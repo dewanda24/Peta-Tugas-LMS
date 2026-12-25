@@ -1,10 +1,10 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "releasedAt": "2026-12-25",
-  "downloadUrl": "https://ppg-informatika-upi-2026.vercel.app/downloads/Peta-Tugas-LMS-v1.2.1-beta.zip",
+  "downloadUrl": "https://ppg-informatika-upi-2026.vercel.app/downloads/Peta-Tugas-LMS-v1.2.2-beta.zip",
   "changelog": [
-    "Hotfix: perbaiki pengecekan origin pesan Dashboard tab (dashboard.html) saat Sync, Download, & Sisip Draf",
-    "Hotfix: cegah crash undefined.map() pada toast error sinkronisasi",
-    "Tampilan Semua Kursus lintas mata kuliah, Revisi Draf AI + Undo, & pengingat deadline H-24/H-3 jam"
+    "Desain ulang Peta Materi ↔ Tugas: mode Alur Rapi (default) & Graf Panah dengan hover focus",
+    "Filter chip jenis relasi interaktif, pencarian cepat, badge jumlah relasi, & daftar materi belum terhubung",
+    "Panel Inspector dengan tombol + Tambah relasi terisi otomatis & navigasi klik antar sumber/tugas"
   ]
 }

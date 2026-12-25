@@ -1,6 +1,6 @@
 {
   "name": "tracking-tugas-lms",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "description": "Peta Tugas LMS — Chrome Extension untuk tracking semua tugas Ruang GTK (Canvas), peta keterkaitan materi (PDF/Studi Kasus ke LK), panduan pengerjaan, dan asisten draf AI Gemini.",
   "license": "MIT",

@@ -1,6 +1,6 @@
 # Peta Tugas LMS — Ruang GTK Study Copilot
 
-![Version](https://img.shields.io/badge/version-1.2.1-4f46e5)
+![Version](https://img.shields.io/badge/version-1.2.2-4f46e5)
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-2563eb)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7.x-3178c6)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
@@ -41,7 +41,7 @@ Ekstensi Chrome/Edge (**Manifest V3**) untuk membantu peserta PPG dan diklat di 
 
 ## Cara Pasang (Pengguna Akhir)
 
-1. Unduh rilis terbaru `Peta-Tugas-LMS-v1.2.1-beta.zip` dari halaman rilis/web angkatan lalu **ekstrak** ke folder tetap (jangan dihapus setelah dipasang, mis. `Documents/Peta-Tugas-LMS/`).
+1. Unduh rilis terbaru `Peta-Tugas-LMS-v1.2.2-beta.zip` dari halaman rilis/web angkatan lalu **ekstrak** ke folder tetap (jangan dihapus setelah dipasang, mis. `Documents/Peta-Tugas-LMS/`).
 2. Buka `chrome://extensions/` di Google Chrome atau Microsoft Edge desktop.
 3. Aktifkan **Developer mode** (pojok kanan atas).
 4. Klik **Load unpacked** → pilih folder hasil ekstrak (yang berisi `manifest.json`).
@@ -65,7 +65,7 @@ Hasil build siap pakai berada di folder `dist/`. Untuk informasi lebih detail, l
 
 ## Hosting Update Otomatis (Web Angkatan)
 
-1. Unggah `Peta-Tugas-LMS-v1.2.1-beta.zip` ke folder publik statis web Anda (mis. `public/downloads/`).
+1. Unggah `Peta-Tugas-LMS-v1.2.2-beta.zip` ke folder publik statis web Anda (mis. `public/downloads/`).
 2. Salin [extension-version.example.json](extension-version.example.json) menjadi `public/extension-version.json` dan sesuaikan `downloadUrl`.
 3. Ekstensi akan memeriksa file JSON tersebut secara berkala (1×/24 jam) tanpa mengirim data pengguna apa pun.
 

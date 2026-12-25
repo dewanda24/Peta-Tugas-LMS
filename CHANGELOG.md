@@ -2,6 +2,13 @@
 
 Semua perubahan penting pada **Peta Tugas LMS — Ruang GTK Study Copilot** dicatat di dokumen ini.
 
+## [1.2.2] — 2026-12-25
+### Ditingkatkan
+- **Desain ulang UI/UX `Peta Materi ↔ Tugas`**:
+  - Mode **Alur Rapi** (default) yang mengelompokkan setiap tugas bersama sumber bacaannya per Topik agar bebas garis tumpang-tindih.
+  - Mode **Graf Panah** dengan latar grid titik, *hover focus* + halo putih pada garis aktif, opsi sembunyikan referensi otomatis lemah, offset lengkung bertingkat, serta badge jumlah relasi (`←N` / `→N`) di tiap kartu.
+  - Pencarian cepat di peta, chip filter jenis relasi interaktif, tray **Materi Belum Terhubung ke Tugas**, serta panel detail (Inspector) dengan tombol tutup (`X`), link klik antar item, dan pintasan `+ Tambah` prefill.
+
 ## [1.2.1] — 2026-12-25
 ### Diperbaiki
 - **Critical hotfix:** `fromExtensionPage` di `serviceWorker.ts` sebelumnya mengecek `!sender.tab`, yang menolak pesan dari `dashboard.html` (karena dashboard berjalan di tab browser sehingga memiliki `sender.tab`). Sekarang dicek melalui `sender.url?.startsWith(chrome.runtime.getURL(''))`.

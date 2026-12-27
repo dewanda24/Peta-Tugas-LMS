@@ -12,6 +12,16 @@ Ekstensi Chrome/Edge (**Manifest V3**) untuk membantu peserta PPG dan diklat di 
 
 ---
 
+## Pratinjau Antarmuka (Mode Demo)
+
+| Peta Materi ↔ Tugas (Mode Graf Panah) | Mode Fokus Split-Screen & Pratinjau Draf AI |
+| :---: | :---: |
+| ![Peta Materi ke Tugas Mode Graf Panah](docs/screenshots/peta-graf-panah.webp) | ![Mode Fokus Split-Screen dan Pratinjau Draf AI](docs/screenshots/mode-fokus-ai.webp) |
+| **Gudang PDF Massal & Tanya AI Lintas Materi** | **Ringkasan Lintas Semua Kursus & Deadline** |
+| ![Gudang PDF dan Tanya AI Lintas Materi](docs/screenshots/gudang-pdf-ai.webp) | ![Ringkasan Semua Kursus dan Tenggat Terdekat](docs/screenshots/semua-kursus.webp) |
+
+---
+
 ## Fitur Utama
 
 - **Lintas Semua Kursus (`Semua Kursus`)**: pantau tenggat terdekat & progres seluruh mata kuliah (`lms.guru.kemendikdasmen.go.id` dan `lms-lti.guru.kemendikdasmen.go.id`) dalam satu layar, lengkap dengan tombol hapus 1 kursus.
@@ -41,8 +51,8 @@ Ekstensi Chrome/Edge (**Manifest V3**) untuk membantu peserta PPG dan diklat di 
 
 ## Cara Pasang (Pengguna Akhir)
 
-1. Unduh rilis terbaru `Peta-Tugas-LMS-v1.2.2-beta.zip` dari halaman rilis/web angkatan lalu **ekstrak** ke folder tetap (jangan dihapus setelah dipasang, mis. `Documents/Peta-Tugas-LMS/`).
-2. Buka `chrome://extensions/` di Google Chrome atau Microsoft Edge desktop.
+1. Unduh rilis terbaru **`Peta-Tugas-LMS-v1.2.4.zip`** dari [GitHub Releases](https://github.com/dewanda24/Peta-Tugas-LMS/releases/latest) lalu **ekstrak** ke folder tetap (jangan dihapus setelah dipasang, mis. `Documents/Peta-Tugas-LMS/`).
+2. Buka `chrome://extensions/` di Google Chrome atau `edge://extensions/` di Microsoft Edge desktop.
 3. Aktifkan **Developer mode** (pojok kanan atas).
 4. Klik **Load unpacked** → pilih folder hasil ekstrak (yang berisi `manifest.json`).
 5. Login ke `https://lms.guru.kemendikdasmen.go.id/` (atau `https://lms-lti.guru.kemendikdasmen.go.id/`), buka ikon **Peta Tugas LMS** → **Buka Dashboard** → **Sync dari Tab LMS**.
@@ -65,7 +75,7 @@ Hasil build siap pakai berada di folder `dist/`. Untuk informasi lebih detail, l
 
 ## Hosting Update Otomatis (Web Angkatan)
 
-1. Unggah `Peta-Tugas-LMS-v1.2.2-beta.zip` ke folder publik statis web Anda (mis. `public/downloads/`).
+1. Unggah `Peta-Tugas-LMS-v1.2.4.zip` ke folder publik statis web Anda (mis. `public/downloads/`).
 2. Salin [extension-version.example.json](extension-version.example.json) menjadi `public/extension-version.json` dan sesuaikan `downloadUrl`.
 3. Ekstensi akan memeriksa file JSON tersebut secara berkala (1×/24 jam) tanpa mengirim data pengguna apa pun.
 
